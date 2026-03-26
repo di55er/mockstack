@@ -1,0 +1,9 @@
+# Uncomment and replace with your custom domain when ready.
+# Remove this comment line too — CNAME must contain only the bare domain.
+#
+# Example:
+#   mockstack.dev
+#   www.mockstack.dev
+#
+# After adding your domain here, also configure it in:
+#   GitHub repo → Settings → Pages → Custom domain

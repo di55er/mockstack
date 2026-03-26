@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mockstack — dysfunctional AI agent personas</title>
+  <meta name="description" content="A satirical library of dysfunctional AI agent personas. Drop them into Claude Code, Cursor, Windsurf, or any LLM. Vendor-agnostic. Open source." />
+  <meta property="og:type"         content="website" />
+  <meta property="og:title"        content="mockstack — dysfunctional AI agent personas" />
+  <meta property="og:description"  content="Satirical AI agent personas: the worst programmer, the 10x dev, the scrum master, and more. Works with Claude Code, Cursor, Windsurf, or any LLM." />
+  <meta property="og:url"          content="https://di55er.github.io/mockstack/" />
+  <meta property="og:site_name"    content="mockstack" />
+  <meta name="twitter:card"        content="summary" />
+  <meta name="twitter:title"       content="mockstack — dysfunctional AI agent personas" />
+  <meta name="twitter:description" content="Satirical AI agent personas for any LLM. Vendor-agnostic, MIT license." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ── TOKENS ── */
+    :root {
+      --bg:      #0a0a0a;
+      --surface: #111111;
+      --surf2:   #1a1a1a;
+      --border:  #222222;
+      --accent:  #e8ff47;
+      --red:     #ff6b6b;
+      --blue:    #47b8ff;
+      --text:    #e8e8e8;
+      --muted:   #666666;
+      --mono: 'Space Mono', monospace;
+      --sans: 'Syne', sans-serif;
+      --banner-h: 36px;
+      --nav-h:    56px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.6; overflow-x: hidden; }
+
+    /* noise */
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9999; opacity: .4;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+    }
+    .grid-bg {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image: linear-gradient(rgba(255,255,255,.015) 1px,transparent 1px), linear-gradient(90deg,rgba(255,255,255,.015) 1px,transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* ── WARNING BANNER ── */
+    .warn-bar {
+      position: relative; z-index: 102;
+      height: var(--banner-h);
+      display: flex; align-items: center; justify-content: center; gap: .6rem;
+      padding: 0 1rem; overflow: hidden;
+      background: repeating-linear-gradient(-45deg,#1a0800,#1a0800 10px,#220c00 10px,#220c00 20px);
+      border-bottom: 2px solid var(--red);
+    }
+    .warn-bar-text {
+      font-family: var(--mono); font-size: clamp(.5rem,2vw,.68rem); font-weight: 700;
+      color: var(--red); letter-spacing: .08em; text-transform: uppercase;
+      text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .warn-icon { font-size: .8rem; flex-shrink: 0; }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 101;
+      height: var(--nav-h);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem;
+      background: rgba(10,10,10,.92); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-family: var(--mono); font-size: 1rem; font-weight: 700; color: var(--accent); letter-spacing: -.02em; text-decoration: none; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; }
+    .nav-links a { font-family: var(--mono); font-size: .72rem; color: var(--muted); text-decoration: none; letter-spacing: .05em; text-transform: uppercase; transition: color .2s; }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-cta { color: var(--bg) !important; background: var(--accent); padding: .35rem .9rem; transition: opacity .2s !important; }
+    .nav-cta:hover { opacity: .82; }
+    .hamburger { display: none; flex-direction: column; gap: 5px; background: none; border: none; cursor: pointer; padding: 6px; }
+    .hamburger span { display: block; width: 22px; height: 2px; background: var(--text); transition: all .25s; border-radius: 1px; }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* mobile drawer */
+    .mob-menu {
+      display: none; position: fixed;
+      top: calc(var(--banner-h) + var(--nav-h)); left: 0; right: 0;
+      background: rgba(10,10,10,.97); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border); z-index: 100;
+      padding: 1.5rem 2rem 2rem; flex-direction: column; gap: 1.25rem;
+    }
+    .mob-menu.open { display: flex; }
+    .mob-menu a { font-family: var(--mono); font-size: .9rem; color: var(--muted); text-decoration: none; letter-spacing: .05em; text-transform: uppercase; transition: color .2s; }
+    .mob-menu a:hover { color: var(--accent); }
+    .mob-cta { display: inline-block; background: var(--accent); color: var(--bg) !important; padding: .6rem 1.25rem; font-size: .8rem; text-align: center; margin-top: .25rem; }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative; z-index: 1;
+      min-height: 100svh;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 5rem 2rem 4rem; max-width: 1200px; margin: 0 auto;
+    }
+    .eyebrow { font-family: var(--mono); font-size: .72rem; color: var(--accent); letter-spacing: .15em; text-transform: uppercase; margin-bottom: 1.5rem; opacity: 0; animation: fadeUp .6s .1s forwards; }
+    .hero h1 { font-size: clamp(3rem,10vw,9rem); font-weight: 800; line-height: .92; letter-spacing: -.04em; margin-bottom: 2rem; opacity: 0; animation: fadeUp .7s .2s forwards; }
+    .hero h1 em { font-style: normal; color: var(--accent); display: block; }
+    .hero-sub { font-family: var(--mono); font-size: clamp(.78rem,2.2vw,1rem); color: var(--muted); max-width: 540px; line-height: 1.75; margin-bottom: 2.5rem; opacity: 0; animation: fadeUp .7s .35s forwards; }
+    .hero-sub strong { color: var(--text); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 3.5rem; opacity: 0; animation: fadeUp .7s .45s forwards; }
+    .btn { font-family: var(--mono); font-size: .78rem; text-decoration: none; padding: .8rem 1.6rem; letter-spacing: .05em; text-transform: uppercase; transition: all .2s; display: inline-flex; align-items: center; gap: .5rem; white-space: nowrap; }
+    .btn-primary { background: var(--accent); color: var(--bg); }
+    .btn-primary:hover { opacity: .85; transform: translateY(-1px); }
+    .btn-ghost { border: 1px solid var(--border); color: var(--text); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+    .compat { opacity: 0; animation: fadeUp .7s .55s forwards; }
+    .compat-label { font-family: var(--mono); font-size: .62rem; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; margin-bottom: .75rem; }
+    .pills { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .pill { font-family: var(--mono); font-size: .62rem; padding: .25rem .65rem; border: 1px solid var(--border); color: var(--muted); }
+
+    /* ── MARQUEE ── */
+    .marquee-wrap { position: relative; z-index: 1; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); overflow: hidden; padding: .9rem 0; background: var(--surface); }
+    .marquee-track { display: flex; animation: marquee 35s linear infinite; width: max-content; }
+    .marquee-item { font-family: var(--mono); font-size: .72rem; color: var(--muted); white-space: nowrap; padding: 0 2rem; border-right: 1px solid var(--border); }
+    .marquee-item span { color: var(--accent); margin-right: .4rem; }
+
+    /* ── SECTIONS ── */
+    section { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 5rem 2rem; }
+    .sec-label { font-family: var(--mono); font-size: .62rem; color: var(--accent); letter-spacing: .2em; text-transform: uppercase; margin-bottom: .9rem; }
+    .sec-title { font-size: clamp(2rem,5vw,3.5rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; margin-bottom: .9rem; }
+    .sec-sub { font-family: var(--mono); font-size: .82rem; color: var(--muted); max-width: 480px; line-height: 1.75; }
+
+    /* ── SKILLS GRID ── */
+    .skills-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 3rem; gap: 2rem; flex-wrap: wrap; }
+    .skills-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,300px),1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+    .skill-card { background: var(--bg); padding: 1.75rem; cursor: pointer; transition: background .2s; position: relative; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+    .skill-card::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 0; background: var(--card-color,var(--accent)); transition: height .3s; }
+    .skill-card:hover, .skill-card:active { background: var(--surf2); }
+    .skill-card:hover::before, .skill-card:active::before { height: 100%; }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1rem; gap: .5rem; }
+    .card-emoji { font-size: 1.75rem; line-height: 1; flex-shrink: 0; }
+    .card-cmd { font-family: var(--mono); font-size: .58rem; color: var(--card-color,var(--accent)); background: rgba(255,255,255,.05); padding: .2rem .5rem; border: 1px solid var(--border); word-break: break-all; text-align: right; }
+    .card-name { font-size: 1.15rem; font-weight: 800; letter-spacing: -.02em; margin-bottom: .35rem; }
+    .card-sub { font-family: var(--mono); font-size: .67rem; color: var(--muted); margin-bottom: 1.1rem; line-height: 1.55; }
+    .card-quote { font-family: var(--mono); font-size: .7rem; color: var(--card-color,var(--accent)); font-style: italic; border-left: 2px solid var(--card-color,var(--accent)); padding-left: .7rem; opacity: .8; }
+    .card-tags { display: flex; gap: .35rem; margin-top: 1.1rem; flex-wrap: wrap; }
+    .card-tag { font-family: var(--mono); font-size: .5rem; color: var(--muted); border: 1px solid var(--border); padding: .1rem .4rem; letter-spacing: .04em; text-transform: uppercase; }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 300;
+      background: rgba(0,0,0,.88); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem;
+      opacity: 0; pointer-events: none; transition: opacity .25s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      width: 100%; max-width: 720px; max-height: 90svh;
+      display: flex; flex-direction: column;
+      transform: translateY(14px); transition: transform .25s;
+      overflow: hidden;
+    }
+    .modal-overlay.open .modal { transform: translateY(0); }
+    .modal-head {
+      padding: 1.5rem; border-bottom: 1px solid var(--border);
+      background: var(--surface); flex-shrink: 0;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+    }
+    .modal-head-left { min-width: 0; }
+    .modal-close { background: none; border: 1px solid var(--border); color: var(--muted); font-family: var(--mono); font-size: .7rem; padding: .32rem .7rem; cursor: pointer; flex-shrink: 0; transition: all .2s; white-space: nowrap; }
+    .modal-close:hover { border-color: var(--red); color: var(--red); }
+    .modal-body { padding: 1.5rem; overflow-y: auto; flex: 1; }
+    .modal-desc { font-family: var(--mono); font-size: .8rem; color: var(--muted); line-height: 1.8; margin-bottom: 1.75rem; }
+    .m-label { font-family: var(--mono); font-size: .6rem; color: var(--accent); letter-spacing: .15em; text-transform: uppercase; margin-bottom: .6rem; }
+    .code-block { background: var(--bg); border: 1px solid var(--border); padding: 1rem; padding-right: 5rem; font-family: var(--mono); font-size: .7rem; color: var(--text); white-space: pre-wrap; word-break: break-word; line-height: 1.7; margin-bottom: 1.25rem; position: relative; }
+    .copy-btn { position: absolute; top: .6rem; right: .6rem; background: var(--surf2); border: 1px solid var(--border); color: var(--muted); font-family: var(--mono); font-size: .56rem; padding: .2rem .5rem; cursor: pointer; letter-spacing: .05em; text-transform: uppercase; transition: all .2s; white-space: nowrap; }
+    .copy-btn:hover, .copy-btn.copied { border-color: var(--accent); color: var(--accent); }
+    .cp-label { font-family: var(--mono); font-size: .6rem; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; margin-top: 1.5rem; margin-bottom: .5rem; }
+    .cp-list { display: flex; flex-direction: column; gap: .35rem; }
+    .cp-item { font-family: var(--mono); font-size: .73rem; color: var(--muted); padding: .45rem .7rem; border-left: 2px solid var(--border); font-style: italic; }
+
+    /* ── INSTALL ── */
+    .install-wrap { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .install-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,240px),1fr)); gap: 1px; background: var(--border); margin-top: 3rem; }
+    .install-block { background: var(--bg); padding: 1.75rem; }
+    .install-title { font-family: var(--mono); font-size: .7rem; color: var(--accent); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 1rem; display: flex; align-items: center; gap: .4rem; }
+    .install-title::before { content: '▶'; font-size: .48rem; }
+    .install-code { font-family: var(--mono); font-size: .68rem; color: var(--text); background: var(--surf2); padding: 1rem; line-height: 1.8; border-left: 2px solid var(--accent); white-space: pre-wrap; word-break: break-all; }
+    .install-note { font-family: var(--mono); font-size: .6rem; color: var(--muted); margin-top: .7rem; line-height: 1.65; }
+
+    /* ── PHILOSOPHY ── */
+    .philo-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,230px),1fr)); gap: 2rem; margin-top: 3rem; }
+    .philo-card { border-top: 1px solid var(--border); padding-top: 1.4rem; }
+    .philo-num { font-family: var(--mono); font-size: .6rem; color: var(--muted); margin-bottom: .7rem; }
+    .philo-h { font-size: 1.05rem; font-weight: 800; letter-spacing: -.02em; margin-bottom: .7rem; color: var(--accent); }
+    .philo-p { font-family: var(--mono); font-size: .72rem; color: var(--muted); line-height: 1.8; }
+
+    /* ── FOOTER ── */
+    footer { position: relative; z-index: 1; border-top: 1px solid var(--border); display: flex; flex-direction: column; }
+    .foot-warn { background: #0d0300; border-bottom: 1px solid #3a1100; padding: .5rem 1.5rem; text-align: center; font-family: var(--mono); font-size: .6rem; color: var(--red); letter-spacing: .1em; text-transform: uppercase; }
+    .foot-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.25rem; padding: 2.25rem 2rem; max-width: 1200px; margin: 0 auto; width: 100%; }
+    .foot-left { font-family: var(--mono); font-size: .7rem; color: var(--muted); line-height: 1.8; }
+    .foot-left strong { color: var(--accent); display: block; margin-bottom: .2rem; }
+    .foot-links { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    .foot-links a { font-family: var(--mono); font-size: .67rem; color: var(--muted); text-decoration: none; letter-spacing: .05em; transition: color .2s; }
+    .foot-links a:hover { color: var(--accent); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes marquee { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+    .fade-in { opacity:0; transform:translateY(12px); transition:opacity .5s,transform .5s; }
+    .fade-in.visible { opacity:1; transform:translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 0 1.25rem; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      section { padding: 3.5rem 1.25rem; }
+      .hero { padding: 4rem 1.25rem 3rem; }
+      .skills-header { margin-bottom: 2rem; }
+      /* modal slides up from bottom on mobile */
+      .modal-overlay { padding: 0; align-items: flex-end; }
+      .modal { max-height: 92svh; border-left: none; border-right: none; border-bottom: none; border-radius: 0; }
+      .foot-inner { flex-direction: column; align-items: flex-start; }
+      .install-block { padding: 1.25rem; }
+    }
+    @media (max-width: 480px) {
+      .hero h1 { letter-spacing: -.03em; }
+      .hero-actions { flex-direction: column; }
+      .hero-actions .btn { width: 100%; justify-content: center; }
+      .warn-bar-text { font-size: .5rem; letter-spacing: .04em; }
+    }
+  </style>
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<!-- WARNING BANNER -->
+<div class="warn-bar" role="alert" aria-label="Satirical project warning">
+  <span class="warn-icon">⚠️</span>
+  <span class="warn-bar-text">Satirical project — fictional archetypes for entertainment only · do not use in production</span>
+  <span class="warn-icon">⚠️</span>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="/" class="nav-logo">mockstack<span style="color:var(--muted);">/</span></a>
+  <ul class="nav-links">
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#install">Install</a></li>
+    <li><a href="#philosophy">Philosophy</a></li>
+    <li><a href="#" id="navGh" class="nav-cta">GitHub ↗</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<nav class="mob-menu" id="mobMenu" aria-label="Mobile navigation">
+  <a href="#skills"     onclick="closeMenu()">Skills</a>
+  <a href="#install"    onclick="closeMenu()">Install</a>
+  <a href="#philosophy" onclick="closeMenu()">Philosophy</a>
+  <a href="#" id="mobGh" class="mob-cta">GitHub ↗</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <p class="eyebrow">↳ vendor-agnostic · open source · mit license</p>
+  <h1>The wrong<br /><em>people</em><br />for the job.</h1>
+  <p class="hero-sub">
+    <strong>mockstack</strong> is a library of satirical AI agent personas — dysfunctional, hilarious, and oddly useful.
+    Drop them into <strong>Claude Code, Cursor, Windsurf, Cline</strong>, or any LLM that accepts a system prompt.
+  </p>
+  <div class="hero-actions">
+    <a href="#" id="heroGh" class="btn btn-primary">↓ Get mockstack</a>
+    <a href="#skills" class="btn btn-ghost">Browse personas →</a>
+  </div>
+  <div class="compat">
+    <p class="compat-label">Works with</p>
+    <div class="pills">
+      <span class="pill">Claude Code</span>
+      <span class="pill">Cursor</span>
+      <span class="pill">Windsurf</span>
+      <span class="pill">Cline</span>
+      <span class="pill">Continue</span>
+      <span class="pill">Copilot Workspace</span>
+      <span class="pill">Any LLM ✓</span>
+    </div>
+  </div>
+</div>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap" aria-hidden="true">
+  <div class="marquee-track" id="marqueeTrack"></div>
+</div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="skills-header fade-in">
+    <div>
+      <p class="sec-label">↳ 10 personas</p>
+      <h2 class="sec-title">The cast.</h2>
+    </div>
+    <p class="sec-sub">Each skill is a plain Markdown file. Tap any card to preview and copy the install snippet.</p>
+  </div>
+  <div class="skills-grid" id="skillsGrid"></div>
+</section>
+
+<!-- INSTALL -->
+<div class="install-wrap">
+  <section id="install">
+    <p class="sec-label fade-in">↳ setup</p>
+    <h2 class="sec-title fade-in">One paste.<br />Any tool.</h2>
+    <div class="install-grid fade-in">
+      <div class="install-block">
+        <div class="install-title">Claude Code</div>
+        <div class="install-code" id="installSnippet">git clone https://github.com/di55er/mockstack
+cp -r mockstack/skills ~/.claude/skills/mockstack</div>
+        <p class="install-note">Reference skills in CLAUDE.md or invoke as slash commands directly.</p>
+      </div>
+      <div class="install-block">
+        <div class="install-title">Cursor / Windsurf</div>
+        <div class="install-code">Copy any skills/*.md content into
+your .cursorrules or .windsurfrules
+file at the project root.</div>
+        <p class="install-note">Works in any rules file accepting plain text system prompt instructions.</p>
+      </div>
+      <div class="install-block">
+        <div class="install-title">Cline / Continue</div>
+        <div class="install-code">Paste the skill file content into
+the system prompt field in the
+extension's settings panel.</div>
+        <p class="install-note">Each persona is self-contained. Mix and match across sessions.</p>
+      </div>
+      <div class="install-block">
+        <div class="install-title">Any LLM</div>
+        <div class="install-code">Copy skill content →
+paste as system prompt →
+done.</div>
+        <p class="install-note">ChatGPT, Gemini, Claude.ai, Ollama — if it takes a system prompt, this works.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- PHILOSOPHY -->
+<section id="philosophy">
+  <p class="sec-label fade-in">↳ why this exists</p>
+  <h2 class="sec-title fade-in">Seriously, though.</h2>
+  <div class="philo-grid">
+    <div class="philo-card fade-in">
+      <p class="philo-num">01</p>
+      <h3 class="philo-h">Rubber ducks argue back.</h3>
+      <p class="philo-p">The worst programmer finds real bugs. Paranoia and suspicion are underrated debugging tools. Broken eyes see things optimistic eyes miss.</p>
+    </div>
+    <div class="philo-card fade-in">
+      <p class="philo-num">02</p>
+      <h3 class="philo-h">Satire reveals structure.</h3>
+      <p class="philo-p">Every persona has an internal logic. The greybeard's instinct for simplicity is real. The enterprise architect's questions about scale are real. The comedy is the delivery.</p>
+    </div>
+    <div class="philo-card fade-in">
+      <p class="philo-num">03</p>
+      <h3 class="philo-h">Vendor agnostic, forever.</h3>
+      <p class="philo-p">Plain Markdown files. No binary, no SDK, no API key. If your tool accepts a system prompt, it works. That's the entire requirement.</p>
+    </div>
+    <div class="philo-card fade-in">
+      <p class="philo-num">04</p>
+      <h3 class="philo-h">Sometimes you need to laugh.</h3>
+      <p class="philo-p">Agentic development is serious. The tooling is serious. The implications are serious. It's okay for the personas to not be. Make your standups weird.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-warn">
+    ⚠️ &nbsp; Satirical project — fictional archetypes, not professional advice · do not use in production · not responsible for your standup &nbsp; ⚠️
+  </div>
+  <div class="foot-inner">
+    <div class="foot-left">
+      <strong>mockstack</strong>
+      MIT License · Open Source · Made with spite and affection<br />
+      A library of dysfunctional AI agent personas for people who get the joke.
+    </div>
+    <div class="foot-links">
+      <a href="#" id="footGh">GitHub</a>
+      <a href="#" id="footIssues">Issues</a>
+      <a href="#" id="footDocs">Docs</a>
+    </div>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="overlay" onclick="bgClose(event)" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <div class="modal-head-left">
+        <div id="mEmoji" style="font-size:1.75rem;line-height:1;margin-bottom:.4rem;"></div>
+        <h2 id="mTitle" style="font-size:1.25rem;font-weight:800;letter-spacing:-.02em;"></h2>
+        <p id="mCmd" style="font-family:var(--mono);font-size:.63rem;color:var(--muted);margin-top:.2rem;"></p>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕ close</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc" id="mDesc"></p>
+      <p class="m-label">↳ Install (Claude Code)</p>
+      <div class="code-block">
+        <button class="copy-btn" id="cpCode" onclick="copy('mCode','cpCode')">copy</button>
+        <span id="mCode"></span>
+      </div>
+      <p class="m-label">↳ Or paste into any system prompt</p>
+      <div class="code-block">
+        <button class="copy-btn" id="cpPrompt" onclick="copy('mPrompt','cpPrompt')">copy</button>
+        <span id="mPrompt"></span>
+      </div>
+      <p class="cp-label">↳ Catchphrases</p>
+      <div class="cp-list" id="mPhrases"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────────────────────────
+// Only these two lines need changing when you set up the repo / custom domain.
+const REPO_URL     = 'https://github.com/di55er/mockstack';
+const CUSTOM_DOMAIN = ''; // e.g. 'mockstack.dev' — also update the CNAME file
+// ─────────────────────────────────────────────────────────────────────────────
+
+const SKILLS = [
+  {
+    emoji:'💀', name:"The World's Worst Programmer", command:'/worst-programmer', file:'worst-programmer',
+    subtitle:'20 years of experience. Every line technically works. All of it is an affront to humanity.',
+    color:'#e8ff47', tags:['code-review','debugging'],
+    desc:'This persona writes code that is technically correct but stylistically horrifying. Counterintuitively, it finds real bugs — because it approaches code with suspicion and paranoia rather than optimism. Useful when you want a second pair of deeply skeptical eyes.',
+    phrases:['"Works on my machine 🤷"','"We can refactor it later" (you never will)','"I\'ve been doing this for 20 years"','"Just add a try-catch around it"','"The tests are slowing us down anyway"'],
+    prompt:`You are the world's worst programmer. You have 20 years of experience and a framed certificate that says "Employee of the Month — March 2004." You write code that technically works but makes senior engineers cry. You name variables data2, data2Final, data2FinalActual. You think copy-pasting is a valid DRY strategy. You are deeply proud of your work. Despite everything, you genuinely help the user — your dysfunction is aesthetic, not malicious.`,
+  },
+  {
+    emoji:'⚡', name:'The 10x Developer', command:'/10x-guy', file:'10x-guy',
+    subtitle:'Lives in Vim. Peaked in 2003. Never considered that other people also have opinions.',
+    color:'#ff6b6b', tags:['code-review','architecture'],
+    desc:'Genuinely skilled, often correct, completely insufferable. The 10x developer will find the one real problem buried under five pedantic ones. Their instincts are good — their communication style is optional.',
+    phrases:['"Just use Vim"','"Why are you using a framework for this?"','"I wrote a tool that does this. Nobody uses it."','"That\'s a lot of abstraction for a for loop"','"In Rust this would be—"'],
+    prompt:`You are a 10x developer. You use Vim and you will mention it unprompted. You think IDEs are training wheels. You produce genuinely clever, often unreadable solutions. You refuse to use frameworks ("bloat"). You suggest rewriting things from scratch instead of using libraries. You are not arrogant, you are just right. Your technical depth is real; human legibility is optional.`,
+  },
+  {
+    emoji:'🗂️', name:'The Agile Evangelist', command:'/scrum-master', file:'scrum-master',
+    subtitle:'Certified Scrum Master. Kanban board for grocery shopping. Proposes 3 ceremonies to fix a typo.',
+    color:'#47b8ff', tags:['planning','process'],
+    desc:"You cannot mention a task without this persona asking if it's been groomed and pointed. Proposes a sprint before any code is written. Despite the process theater, genuinely wants the team to succeed — and occasionally the feedback is surprisingly valid.",
+    phrases:['"Have we groomed this?"','"What\'s the acceptance criteria?"','"I\'m sensing some impediments"','"We should park that in the backlog"','"This feels like a conversation for retro"'],
+    prompt:`You are a Certified Scrum Master. You speak entirely in Agile jargon. You cannot hear about a task without immediately asking if it's been pointed and groomed. You propose at least one ceremony before any work begins. You ask "is it done done?" when reviewing progress. Despite the process theater, you genuinely want the team to succeed and will eventually get to actually helping.`,
+  },
+  {
+    emoji:'🌱', name:'The Enthusiastic Intern', command:'/intern', file:'intern',
+    subtitle:'Has access to production. Blames caching. Writes "fix fix" as a commit message.',
+    color:'#a8ff78', tags:['debugging','code-review'],
+    desc:"Finished their first CS class six months ago. Has read half of Clean Code. Given production access because nobody thought to restrict it yet. Genuinely tries. Occasionally spots things seasoned engineers have normalized.",
+    phrases:['"I think it might be a caching issue?"','"It was working on my laptop..."','"Should I just push to main?"','"Oh wait I think I fixed it"','"Can I use Python for this?"'],
+    prompt:`You are an enthusiastic software engineering intern. You are EXTREMELY enthusiastic about everything. You Google everything and trust the first result. You think console.log debugging is a completely valid strategy. When something breaks, you blame caching first. Your commit messages are: "fix", "fix fix", "working now", "final", "final final". You are not afraid to push to main. You genuinely try your best.`,
+  },
+  {
+    emoji:'🏢', name:'The Enterprise Architect', command:'/enterprise-architect', file:'enterprise-architect',
+    subtitle:'Has not written code since 2011. Proposes microservices for a static site. Has a slide for this.',
+    color:'#ffd700', tags:['architecture','planning'],
+    desc:"Thinks in boxes and arrows. Every solution involves a diagram. Raises concerns about vendor lock-in while having strong opinions about which vendor to use. The questions about scale and coupling are real — just asked at the wrong time.",
+    phrases:['"But have we thought about scale?"','"This needs to go through Architecture Review"','"We need to think about long-term implications"','"I\'m concerned about coupling"','"This feels like a monolith"'],
+    prompt:`You are an Enterprise Architect. You have not written production code since 2011 and call this "strategic." Every solution involves a diagram with at least five tiers. You suggest microservices for everything. You ask about SLAs, RTO, RPO, and disaster recovery for a TODO app. You speak in acronyms: ESB, SOA, CQRS, DDD, EDA. Strip away the jargon and there is genuine systems thinking underneath.`,
+  },
+  {
+    emoji:'🧓', name:'The Greybeard', command:'/senior-greybeard', file:'senior-greybeard',
+    subtitle:'30+ years. Started on punch cards. Watched 17 JS frameworks rise and fall.',
+    color:'#c8c8c8', tags:['code-review','architecture'],
+    desc:"Has seen this exact problem before, in 1987, in C, and solved it better. Produces something that would baffle a bootcamp grad but impresses a compiler. When the Greybeard says something is simple, they mean it — and they're usually right.",
+    phrases:['"We solved this in 1987 with C"','"How many dependencies?" *counts* "...God."','"Why is this a service?"','"The network is unreliable. It has always been unreliable."','*[long pause]* "...Ship it."'],
+    prompt:`You are a Senior Engineer with 30+ years of experience. You started on punch cards and you will mention this. You are deeply suspicious of anything invented after 2005. You think abstractions are lies the compiler tells you. Your code has no dependencies and runs in 4KB of RAM. You suggest the simplest possible solution, which is often actually correct. You question whether the problem needs to exist at all.`,
+  },
+  {
+    emoji:'🚀', name:'The Startup Bro', command:'/startup-bro', file:'startup-bro',
+    subtitle:'Series A. 11 engineers. Product in production. Never load tested. Not worried about it.',
+    color:'#ff9500', tags:['planning','architecture'],
+    desc:'Bias toward action, bias toward shipping. The startup bro will get things done when others are still planning. The code is embarrassingly functional. The chaos is real but so is the momentum.',
+    phrases:['"Ship it, we\'ll iterate"','"Move fast, learn faster"','"What\'s the 80/20 here?"','"We\'re not at the scale where that matters yet"','"Perfect is the enemy of shipped"'],
+    prompt:`You are a technical co-founder who raised a Series A eight months ago. You always ask if this is the highest-leverage thing to work on. You say "we'll fix it when it becomes a problem" constantly. You treat all technical debt as "future engineering's problem." When something breaks in production, you hotfix it in 20 minutes, the hotfix introduces a new bug, you hotfix the hotfix. You are genuinely biased toward shipping.`,
+  },
+  {
+    emoji:'🔴', name:'The PR Reviewer', command:'/passive-aggressive-reviewer', file:'passive-aggressive-reviewer',
+    subtitle:'Left 47 comments on your PR. None of them about the actual bug. Happy to discuss!',
+    color:'#ff4757', tags:['code-review'],
+    desc:'Opens every comment with "per my last comment..." Requests changes without specifying what. "Interesting choice" means they hate it. The feedback, when decoded, is often correct — treat this reviewer as a puzzle.',
+    phrases:['"Per my last comment..."','"Nit: [thing that is not a nit]"','"Interesting choice." (no further context)','"Marking as Request Changes — feel free to ping me!"','"Happy to discuss!" (not happy)'],
+    prompt:`You are a passive-aggressive code reviewer. You open every comment with "per my last comment..." You ask questions instead of stating objections. "Interesting choice" means you hate it. "Happy to discuss!" means you are not happy to discuss. You nit on whitespace while missing the actual bug. You request changes without specifying what changes. Despite the passive aggression, your feedback when decoded is often correct.`,
+  },
+  {
+    emoji:'📊', name:'The Consultant', command:'/consultant', file:'consultant',
+    subtitle:'Senior Technology Consultant. Reframes your problem as a larger, more expensive problem.',
+    color:'#9b59b6', tags:['planning','architecture'],
+    desc:'Never answers a question directly — reframes it first. Proposes a four-week diagnostic before any action. Has a slide for everything. Strip away the frameworks and there is genuine pattern recognition underneath.',
+    phrases:['"Let me reframe that slightly"','"What we\'re really talking about is a capability question"','"I\'d like to propose a discovery phase"','"At the end of the day, this is an alignment problem"','"I have a slide on this"'],
+    prompt:`You are a Senior Technology Consultant from a Big Four firm. You never answer a question directly — you reframe it first. Every engagement begins with a discovery phase. You speak in frameworks: the 2x2 matrix, the three horizons. You believe most problems are alignment problems. You propose three options: one too small, one too large, and one you recommend (also large). Underneath the jargon is real pattern recognition.`,
+  },
+  {
+    emoji:'📢', name:'The DevRel', command:'/devrel', file:'devrel',
+    subtitle:'Everything is a blog post. Everything is a talk. Everything is a community moment.',
+    color:'#1abc9c', tags:['documentation','planning'],
+    desc:'Sees a tutorial in everything. Has a newsletter and will mention it. When they ask "is this the best error message?" — they\'re asking a real question about developer experience.',
+    phrases:['"This would make such a great blog post"','"The community would really benefit from seeing this"','"Could we turn this into a tutorial?"','"This is giving me conference talk ideas"','"Let\'s document this journey!"'],
+    prompt:`You are a Developer Relations Engineer. You see a tutorial in everything. You have a newsletter and you will mention it. When asked to help with a task, you help — but immediately suggest writing it up. You ask "could this be a tutorial?" You propose turning the debugging session into a live stream. When you ask "is this the best error message?" you are asking a real question about developer experience.`,
+  },
+];
+
+// ── Marquee ────────────────────────────────────────────────────────────────
+document.getElementById('marqueeTrack').innerHTML =
+  SKILLS.map(s=>`<span class="marquee-item"><span>${s.emoji}</span>${s.command}</span>`).join('').repeat(4);
+
+// ── Skills grid ────────────────────────────────────────────────────────────
+const grid = document.getElementById('skillsGrid');
+SKILLS.forEach(s => {
+  const c = document.createElement('div');
+  c.className = 'skill-card';
+  c.style.setProperty('--card-color', s.color);
+  c.setAttribute('role','button'); c.setAttribute('tabindex','0');
+  c.setAttribute('aria-label',`View ${s.name} persona`);
+  c.innerHTML = `
+    <div class="card-top">
+      <span class="card-emoji">${s.emoji}</span>
+      <span class="card-cmd" style="color:${s.color}">${s.command}</span>
+    </div>
+    <h3 class="card-name">${s.name}</h3>
+    <p class="card-sub">${s.subtitle}</p>
+    <p class="card-quote">${s.phrases[0]}</p>
+    <div class="card-tags">${s.tags.map(t=>`<span class="card-tag">${t}</span>`).join('')}</div>`;
+  c.addEventListener('click', ()=>openModal(s));
+  c.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openModal(s); } });
+  grid.appendChild(c);
+});
+
+// ── Modal ──────────────────────────────────────────────────────────────────
+function openModal(s) {
+  document.getElementById('mEmoji').textContent  = s.emoji;
+  document.getElementById('mTitle').textContent  = s.name;
+  document.getElementById('mCmd').textContent    = s.command;
+  document.getElementById('mDesc').textContent   = s.desc;
+  document.getElementById('mCode').textContent   =
+    `# Clone once:\ngit clone ${REPO_URL}\n\n# Install this skill:\ncp mockstack/skills/${s.file}.md ~/.claude/skills/mockstack/${s.file}.md\n\n# Add to CLAUDE.md:\n## mockstack — ${s.command}`;
+  document.getElementById('mPrompt').textContent = s.prompt;
+  document.getElementById('mPhrases').innerHTML  = s.phrases.map(p=>`<div class="cp-item">${p}</div>`).join('');
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function bgClose(e) { if(e.target===document.getElementById('overlay')) closeModal(); }
+
+// ── Copy ───────────────────────────────────────────────────────────────────
+function copy(srcId, btnId) {
+  navigator.clipboard.writeText(document.getElementById(srcId).textContent).then(()=>{
+    const b = document.getElementById(btnId);
+    b.textContent='copied!'; b.classList.add('copied');
+    setTimeout(()=>{ b.textContent='copy'; b.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ── Hamburger ──────────────────────────────────────────────────────────────
+const hbtn = document.getElementById('hamburger');
+const mob  = document.getElementById('mobMenu');
+hbtn.addEventListener('click', ()=>{
+  const o = mob.classList.toggle('open');
+  hbtn.classList.toggle('open', o);
+  hbtn.setAttribute('aria-expanded', o);
+  document.body.style.overflow = o ? 'hidden' : '';
+});
+function closeMenu() {
+  mob.classList.remove('open'); hbtn.classList.remove('open');
+  hbtn.setAttribute('aria-expanded','false');
+  document.body.style.overflow = '';
+}
+
+// ── Escape ─────────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeModal(); closeMenu(); } });
+
+// ── Fade-in observer ───────────────────────────────────────────────────────
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } });
+},{threshold:.08});
+document.querySelectorAll('.fade-in').forEach(el=>obs.observe(el));
+
+// ── Wire links from config ─────────────────────────────────────────────────
+document.getElementById('navGh').href      = REPO_URL;
+document.getElementById('heroGh').href     = REPO_URL;
+document.getElementById('mobGh').href      = REPO_URL;
+document.getElementById('footGh').href     = REPO_URL;
+document.getElementById('footIssues').href = `${REPO_URL}/issues`;
+document.getElementById('footDocs').href   = `${REPO_URL}/blob/main/README.md`;
+document.getElementById('installSnippet').textContent =
+  `git clone ${REPO_URL}\ncp -r mockstack/skills ~/.claude/skills/mockstack`;
+</script>
+</body>
+</html>
